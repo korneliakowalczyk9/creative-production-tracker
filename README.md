@@ -1,8 +1,10 @@
 # Creative Production Tracker
 
-A side project: a sketch of how one product's creative production could be run from a single table. The example is a fictional paid social campaign for an AI employee product, with ten made-up creatives, each with a creator, an editor and a launch hand-off.
+A side project: a sketch of how one product's creative production could be run from a single table. The example is a fictional paid social campaign for an AI product, with ten made-up creatives, each with a creator, an editor and a launch hand-off.
 
-It's a proposed workflow concept, not a real system. Everything is invented sample data, and nothing is sent to a backend. Changes are saved in this browser with localStorage. Use **Reset demo data** to return every creative to the original fictional examples.
+It's a proposed workflow concept, not a real system. Everything is invented sample data, and nothing is sent to a backend. Changes are saved in this browser with localStorage. Use **Reset demo data** to return every creative to the original fictional examples. 
+
+Prototype coded using AI assisted development.
 
 ## Try it
 Link: https://korneliakowalczyk9.github.io/creative-production-tracker/

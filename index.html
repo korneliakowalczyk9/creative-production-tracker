@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Proposed workflow concept: a fictional creative production tracker."
+    />
+    <title>Creative Production Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Proposed workflow concept · fictional data</p>
+          <h1>Creative Production Tracker</h1>
+          <p class="context">Viktor AI Employee · Paid Social — December Campaign</p>
+        </div>
+        <p class="today" id="today"></p>
+      </header>
+
+      <section class="metrics" id="metrics" aria-label="Summary metrics"></section>
+      <p class="metrics-note">
+        Stage counts are mutually exclusive and exclude Dropped creatives, so they add up to the
+        total minus dropped. At Risk, Blocked and Overdue are flags across all stages. Content ships
+        in weekly pushes: every deadline is the Friday of its push week. Completed and Dropped
+        creatives are never overdue.
+      </p>
+
+      <section class="toolbar" aria-label="Search and filters">
+        <label class="field field-search">
+          <span>Search</span>
+          <input id="search" type="search" placeholder="Creative ID or concept" />
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="filter-status"></select>
+        </label>
+        <label class="field">
+          <span>Production Stage</span>
+          <select id="filter-stage"></select>
+        </label>
+        <label class="field">
+          <span>Editor</span>
+          <select id="filter-editor"></select>
+        </label>
+        <label class="field">
+          <span>Format</span>
+          <select id="filter-format"></select>
+        </label>
+        <label class="field">
+          <span>Push Week</span>
+          <select id="filter-week"></select>
+        </label>
+        <button class="button" id="clear-filters" type="button">Clear filters</button>
+        <p class="result-count" id="result-count" aria-live="polite"></p>
+      </section>
+
+      <div class="table-frame">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Creative production table">
+          <table id="tracker">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+          <p class="empty" id="empty" hidden>No creatives match the current filters.</p>
+        </div>
+      </div>
+    </main>
+
+    <div class="scrim" id="scrim" hidden></div>
+    <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden></aside>
+
+    <dialog class="dialog" id="reason-dialog" aria-labelledby="reason-title">
+      <form id="reason-form" novalidate>
+        <h2 id="reason-title"></h2>
+        <p class="muted" id="reason-hint"></p>
+        <label class="field">
+          <span>Reason (required)</span>
+          <textarea id="reason-text" rows="3" maxlength="100" required></textarea>
+        </label>
+        <div class="dialog-actions">
+          <button class="button" id="reason-cancel" type="button">Cancel</button>
+          <button class="button primary" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

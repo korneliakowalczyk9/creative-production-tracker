@@ -448,6 +448,12 @@ th.sticky {
   text-overflow: ellipsis;
 }
 
+.pill select option,
+.tag select option {
+  color: #1d2433;
+  background: #fff;
+}
+
 .pill select {
   height: 28px;
   padding: 0 24px 0 24px;

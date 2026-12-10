@@ -123,7 +123,7 @@ function weekLabel(weekIso) {
 const d = isoFromToday;
 const creatives = [
   {
-    id: "VKT-001",
+    id: "CA-001",
     concept: "Status Report Autopilot",
     hook: "Stop chasing status updates",
     format: "UGC Video 9:16",
@@ -166,7 +166,7 @@ const creatives = [
     ],
   },
   {
-    id: "VKT-002",
+    id: "CA-002",
     concept: "Hours Back",
     hook: "Give your team time back",
     format: "UGC Video 9:16",
@@ -198,7 +198,7 @@ const creatives = [
     ],
   },
   {
-    id: "VKT-003",
+    id: "CA-003",
     concept: "Meet Your AI Teammate",
     hook: "Your AI employee is already at work",
     format: "Motion Graphic 1:1",
@@ -226,7 +226,7 @@ const creatives = [
     ],
   },
   {
-    id: "VKT-004",
+    id: "CA-004",
     concept: "Admin Offload",
     hook: "Less admin, more actual work",
     format: "UGC Video 9:16",
@@ -273,9 +273,9 @@ const creatives = [
     ],
   },
   {
-    id: "VKT-005",
+    id: "CA-005",
     concept: "60-Second Slack Demo",
-    hook: "See Viktor in action",
+    hook: "See Product in action",
     format: "Screen Recording 16:9",
     creator: "—",
     script: "Brief BRF-005",
@@ -291,7 +291,7 @@ const creatives = [
     log: [[d(-1), "Creative briefed."]],
   },
   {
-    id: "VKT-006",
+    id: "CA-006",
     concept: "Decision Memory",
     hook: "Stop losing decisions in Slack",
     format: "UGC Video 9:16",
@@ -331,7 +331,7 @@ const creatives = [
     ],
   },
   {
-    id: "VKT-007",
+    id: "CA-007",
     concept: "Meeting Action Items",
     hook: "Never chase meeting actions again",
     format: "UGC Video 9:16",
@@ -362,7 +362,7 @@ const creatives = [
     ],
   },
   {
-    id: "VKT-008",
+    id: "CA-008",
     concept: "Zero Coordination",
     hook: "Focus on work, not coordination",
     format: "Motion Graphic 1:1",
@@ -373,17 +373,17 @@ const creatives = [
     owner: "Jonas Vale",
     status: "Dropped",
     stage: "Briefed",
-    note: "Angle overlaps VKT-002; budget moved to the product demo",
+    note: "Angle overlaps CA-002; budget moved to the product demo",
     statusSince: d(-6),
     week: weekStart(-1),
     versions: [{ v: 1, date: d(-14), summary: "Brief drafted.", notes: [] }],
     log: [
       [d(-14), "Creative briefed."],
-      [d(-6), "Status set to Dropped. Reason: Angle overlaps VKT-002; budget moved to the product demo"],
+      [d(-6), "Status set to Dropped. Reason: Angle overlaps CA-002; budget moved to the product demo"],
     ],
   },
   {
-    id: "VKT-009",
+    id: "CA-009",
     concept: "First Day in Teams",
     hook: "Same AI employee, now in Microsoft Teams",
     format: "Screen Recording 16:9",
@@ -413,7 +413,7 @@ const creatives = [
     ],
   },
   {
-    id: "VKT-010",
+    id: "CA-010",
     concept: "Morning Handoff",
     hook: "Three admin tasks gone before lunch",
     format: "UGC Video 9:16",

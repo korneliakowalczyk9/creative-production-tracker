@@ -16,7 +16,7 @@ Open `index.html` in your browser. If you'd rather use a local server, serve thi
 - *Status* is the health of the creative: On Track, At Risk, Blocked, Completed or Dropped.
 - *Production Stage* is where it sits in the workflow: Briefed, In Production, Editing, Review, Revisions, Approved, QA, Ready for Growth or Live.
 
-You can change either one straight from the table, and each has its own filter. A creative can be in Editing and At Risk, or in Revisions and perfectly On Track.
+You can change either one straight from the table, and each has its own filter. A creative can be in Editing and At Risk, or in Revisions and perfectly On Track. You can narrow the table by creator, editor, format and push week as well as by status or stage.
 
 **Every row says why.** If something is At Risk, Blocked or Dropped, you're asked for a short reason and it shows in the Status Note column with the date it started. On Track and Completed rows show the next step instead, so an old reason never hangs around after the problem is gone.
 
@@ -29,7 +29,7 @@ If you try one of these, you'll get a short message explaining why.
 
 **Revisions keep their history.** Moving a creative into Revisions doesn't overwrite anything. The old version and its feedback stay, a new version starts, and the detail panel shows the full history. You can add timestamped editing notes (like `00:00:12`) to the current version.
 
-**Work ships in weekly pushes.** Every creative belongs to a push week, and its deadline is the Friday of that week. You can filter by week, or move a creative to another week from its detail panel. Moves are written to its change history.
+**Work ships in weekly pushes.** Every creative belongs to a numbered ISO week, shown with its Monday–Friday date range (for example, "Week 50 · 7–11 Dec"). Its deadline is the Friday of that week. You can filter by week, or move a creative to another week from its detail panel. Moves are written to its change history.
 
 **Deadlines and launch status take care of themselves.**
 - Open creatives show "Due in Nd" in the last three days and "Nd overdue" afterwards. Completed and Dropped ones are never flagged.

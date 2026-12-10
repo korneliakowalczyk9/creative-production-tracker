@@ -91,10 +91,31 @@ function fridayOf(weekIso) {
   return toIsoDate(date);
 }
 
+function isoWeekNumber(weekIso) {
+  const date = parseIsoDate(weekIso);
+  const utc = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  utc.setUTCDate(utc.getUTCDate() + 4 - (utc.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  return Math.ceil(((utc - yearStart) / 86400000 + 1) / 7);
+}
+
+function weekRange(weekIso) {
+  const monday = parseIsoDate(weekIso);
+  const friday = parseIsoDate(fridayOf(weekIso));
+  const month = (date) => date.toLocaleDateString("en-GB", { month: "short" });
+  if (monday.getFullYear() !== friday.getFullYear()) {
+    return `${formatDate(weekIso)}–${formatDate(fridayOf(weekIso))}`;
+  }
+  if (monday.getMonth() === friday.getMonth()) {
+    return `${monday.getDate()}–${friday.getDate()} ${month(monday)}`;
+  }
+  return `${formatDate(weekIso)}–${formatDate(fridayOf(weekIso))}`;
+}
+
 function weekLabel(weekIso) {
   const diff = Math.round((parseIsoDate(weekIso) - parseIsoDate(weekStart(0))) / (7 * 86400000));
   const rel = { "-1": "last week", 0: "this week", 1: "next week" }[diff];
-  return `Week of ${formatDate(weekIso)}${rel ? ` · ${rel}` : ""}`;
+  return `Week ${isoWeekNumber(weekIso)} · ${weekRange(weekIso)}${rel ? ` · ${rel}` : ""}`;
 }
 
 // Dates are relative to today so deadline warnings stay meaningful.
@@ -431,6 +452,7 @@ const state = {
   status: "all",
   stage: "all",
   editor: "all",
+  creator: "all",
   format: "all",
   week: "all",
   sort: "none",
@@ -445,6 +467,7 @@ const els = {
   status: $("#filter-status"),
   stage: $("#filter-stage"),
   editor: $("#filter-editor"),
+  creator: $("#filter-creator"),
   format: $("#filter-format"),
   week: $("#filter-week"),
   clear: $("#clear-filters"),
@@ -570,6 +593,7 @@ function visibleCreatives() {
       (state.status === "all" || c.status === state.status) &&
       (state.stage === "all" || c.stage === state.stage) &&
       (state.editor === "all" || c.editor === state.editor) &&
+      (state.creator === "all" || c.creator === state.creator) &&
       (state.format === "all" || c.format === state.format) &&
       (state.week === "all" || c.week === state.week),
   );
@@ -695,9 +719,8 @@ function cells(c) {
     notes,
     version: `<span class="version">V${v.v}</span>`,
     owner: esc(c.owner),
-    week: `<span class="date">${esc(weekLabel(c.week).split(" · ")[0])}</span>${
-      weekLabel(c.week).includes(" · ") ? `<span class="muted since">${esc(weekLabel(c.week).split(" · ")[1])}</span>` : ""
-    }`,
+    week: `<span class="date">${esc(weekLabel(c.week).split(" · ")[0])}</span>
+      <span class="muted since">${esc(weekLabel(c.week).split(" · ").slice(1).join(" · "))}</span>`,
     deadline: `<span class="date">${formatDay(c.deadline)}</span>${
       info.kind === "none" ? "" : `<span class="flag flag-${info.kind}">${info.text}</span>`
     }`,
@@ -926,7 +949,7 @@ function moveWeek(c, week) {
   if (isClosed(c)) return showToast(`${c.id} is ${c.status}. Reopen it before changing the push week.`);
   c.week = week;
   c.deadline = fridayOf(week);
-  stamp(c, `Moved to ${weekLabel(week).split(" · ")[0]}. Deadline ${formatDay(c.deadline)}.`);
+  stamp(c, `Moved to ${weekLabel(week)}. Deadline ${formatDay(c.deadline)}.`);
   populateFilters();
   render();
   refocus("drawer-week");
@@ -944,6 +967,11 @@ function populateFilters() {
   fill(els.status, "All statuses", same(STATUSES));
   fill(els.stage, "All stages", same(STAGES));
   fill(els.editor, "All editors", same(unique("editor")));
+  fill(
+    els.creator,
+    "All creators",
+    unique("creator").map((value) => [value, value === "—" ? "Not assigned" : value]),
+  );
   fill(els.format, "All formats", same(unique("format")));
   fill(els.week, "All weeks", unique("week").map((w) => [w, weekLabel(w)]), state.week);
 }
@@ -971,6 +999,7 @@ function bind() {
     ["status", els.status],
     ["stage", els.stage],
     ["editor", els.editor],
+    ["creator", els.creator],
     ["format", els.format],
     ["week", els.week],
   ].forEach(([key, el]) =>
@@ -980,9 +1009,9 @@ function bind() {
     }),
   );
   els.clear.addEventListener("click", () => {
-    Object.assign(state, { search: "", status: "all", stage: "all", editor: "all", format: "all", week: "all" });
+    Object.assign(state, { search: "", status: "all", stage: "all", editor: "all", creator: "all", format: "all", week: "all" });
     els.search.value = "";
-    [els.status, els.stage, els.editor, els.format, els.week].forEach((el) => (el.value = "all"));
+    [els.status, els.stage, els.editor, els.creator, els.format, els.week].forEach((el) => (el.value = "all"));
     render();
   });
 

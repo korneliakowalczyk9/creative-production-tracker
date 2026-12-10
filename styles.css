@@ -163,6 +163,15 @@ h1 {
   background: #eef1f6;
 }
 
+.button-reset {
+  color: #7f312b;
+  border-color: #e0c1bd;
+}
+
+.button-reset:hover {
+  background: #fff5f3;
+}
+
 .result-count {
   margin: 0 0 0 auto;
   align-self: center;
@@ -326,6 +335,10 @@ th.sticky {
 
 .snote-warn {
   color: #a3261c;
+}
+
+.metric-indicator {
+  box-shadow: inset 0 2px 0 #c4cbd6;
   font-weight: 600;
 }
 
@@ -419,6 +432,10 @@ th.sticky {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.demo-reference {
+  overflow-wrap: anywhere;
 }
 
 .empty {
@@ -780,7 +797,7 @@ th.sticky {
 }
 
 .notes li {
-  padding: 3px 0;
+  padding: 5px 0;
 }
 
 .time {
@@ -788,6 +805,26 @@ th.sticky {
   min-width: 68px;
   font-weight: 700;
   color: #2b59c3;
+}
+
+.note-added,
+.reference-note,
+.section-note {
+  color: #7a8498;
+  font-size: 11px;
+}
+
+.note-added {
+  margin: 1px 0 0 68px;
+}
+
+.reference-note {
+  display: block;
+  margin-top: 2px;
+}
+
+.section-note {
+  margin: -2px 0 8px;
 }
 
 .versions li {
@@ -810,16 +847,35 @@ th.sticky {
 }
 
 .log li {
-  padding: 2px 0;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid #f0f2f5;
 }
 
-.log .muted {
-  display: inline-block;
-  min-width: 52px;
+.activity-time {
+  color: #6b7587;
+  font-size: 11px;
 }
 
 @media (max-width: 1100px) {
   .metrics {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .log li {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+
+  .note-form {
+    grid-template-columns: 1fr;
+  }
+
+  .note-added {
+    margin-left: 0;
   }
 }

@@ -446,6 +446,8 @@ const creatives = [
 ];
 
 creatives.forEach((c) => (c.deadline = fridayOf(c.week)));
+const DEMO_CREATIVES = JSON.parse(JSON.stringify(creatives));
+const STORAGE_KEY = "creative-production-tracker-demo-v1";
 
 const state = {
   search: "",
@@ -471,6 +473,7 @@ const els = {
   format: $("#filter-format"),
   week: $("#filter-week"),
   clear: $("#clear-filters"),
+  reset: $("#reset-tracker"),
   count: $("#result-count"),
   thead: $("#tracker thead"),
   tbody: $("#tracker tbody"),
@@ -491,9 +494,118 @@ function esc(value) {
   return div.innerHTML;
 }
 
+let persistenceDisabled = false;
+
+function restorePersistedCreatives() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw);
+    if (!saved || !Array.isArray(saved.creatives)) throw new Error("Invalid saved data");
+    const savedById = new Map(saved.creatives.map((c) => [c.id, c]));
+    const expectedIds = new Set(DEMO_CREATIVES.map((c) => c.id));
+    if (saved.creatives.length !== expectedIds.size || savedById.size !== expectedIds.size) {
+      throw new Error("Saved data does not match this demo");
+    }
+    const restored = DEMO_CREATIVES.map((demo) => {
+      const value = savedById.get(demo.id);
+      if (!value || !Array.isArray(value.versions) || !Array.isArray(value.log)) {
+        throw new Error("Saved creative is incomplete");
+      }
+      return {
+        ...JSON.parse(JSON.stringify(demo)),
+        ...value,
+        deadline: fridayOf(value.week || demo.week),
+        versions: value.versions,
+        log: value.log,
+      };
+    });
+    creatives.splice(0, creatives.length, ...restored);
+    return "Saved demo changes restored.";
+  } catch (error) {
+    persistenceDisabled = true;
+    return `Saved demo changes could not be restored: ${error.message}. The original demo is shown.`;
+  }
+}
+
+function persistCreatives() {
+  if (persistenceDisabled) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, creatives }));
+  } catch {
+    persistenceDisabled = true;
+    showToast("Changes could not be saved in this browser. This session still works, but a refresh will reset it.");
+  }
+}
+
+function resetCreatives() {
+  const shouldReset = window.confirm(
+    "Reset every creative to the original fictional demo data? Your locally saved edits, notes and history will be removed.",
+  );
+  if (!shouldReset) return;
+  const reset = JSON.parse(JSON.stringify(DEMO_CREATIVES));
+  creatives.splice(0, creatives.length, ...reset);
+  state.openId = null;
+  closeDrawer();
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    persistenceDisabled = false;
+  } catch {
+    persistenceDisabled = true;
+  }
+  Object.assign(state, {
+    search: "",
+    status: "all",
+    stage: "all",
+    editor: "all",
+    creator: "all",
+    format: "all",
+    week: "all",
+    sort: "none",
+  });
+  els.search.value = "";
+  [els.status, els.stage, els.editor, els.creator, els.format, els.week].forEach((el) => (el.value = "all"));
+  populateFilters();
+  render();
+  showToast("Tracker reset to the original fictional demo data.");
+}
+
 const byId = (id) => creatives.find((c) => c.id === id);
 const currentVersion = (c) => c.versions[c.versions.length - 1];
 const isClosed = (c) => CLOSED_STATUSES.includes(c.status);
+
+function noteParts(note) {
+  if (Array.isArray(note)) {
+    return { time: note[0], text: note[1], addedAt: note[2] || null };
+  }
+  return note;
+}
+
+function formatDateTime(value) {
+  if (!value) return "Time not recorded · fictional demo feedback";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return `${parseIsoDate(value).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    })} · time not recorded`;
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Time not recorded";
+  return date.toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
+
+function activityParts(activity) {
+  if (Array.isArray(activity)) return { at: activity[0], text: activity[1] };
+  return activity;
+}
 
 function deadlineInfo(c) {
   const days = daysUntil(c.deadline);
@@ -533,7 +645,7 @@ function statusNote(c) {
     return { kind: slug(c.status), label: `Why ${c.status}`, text: c.note, since: c.statusSince };
   }
   if (c.status === "Completed") {
-    return { kind: "next", label: "Closed", text: "Delivered and handed off" };
+    return { kind: "next", label: "Closed", text: "Live and handoff complete" };
   }
   if (deadlineInfo(c).kind === "overdue") {
     return { kind: "warn", label: "Check status", text: "Past deadline but marked On Track" };
@@ -542,7 +654,7 @@ function statusNote(c) {
 }
 
 function stamp(c, text) {
-  c.log.push([toIsoDate(new Date()), text]);
+  c.log.push([new Date().toISOString(), text]);
 }
 
 function setStatus(c, status, note) {
@@ -550,6 +662,7 @@ function setStatus(c, status, note) {
   c.statusSince = toIsoDate(new Date());
   c.note = REASON_STATUSES.includes(status) ? note : "";
   stamp(c, REASON_STATUSES.includes(status) ? `Status set to ${status}. Reason: ${note}` : `Status set to ${status}.`);
+  persistCreatives();
 }
 
 // Entering Revisions keeps the previous version and its feedback, then opens the next version.
@@ -567,6 +680,7 @@ function setStage(c, stage) {
   } else {
     stamp(c, `Stage set to ${stage}.`);
   }
+  persistCreatives();
 }
 
 // Returns a message when a change would leave the creative in a contradictory state.
@@ -613,13 +727,14 @@ function computeMetrics() {
     { label: "Awaiting review", value: inBucket("review"), sub: "Review" },
     { label: "In revisions", value: inBucket("revisions"), sub: "Revisions" },
     { label: "Approved / Ready", value: inBucket("approved"), sub: "Approved · QA · Ready · Live" },
-    { label: "At Risk", value: creatives.filter((c) => c.status === "At Risk").length, sub: "Status", tone: "at-risk" },
-    { label: "Blocked", value: creatives.filter((c) => c.status === "Blocked").length, sub: "Status", tone: "blocked" },
+    { label: "At Risk", value: creatives.filter((c) => c.status === "At Risk").length, sub: "Operational indicator", tone: "at-risk", indicator: true },
+    { label: "Blocked", value: creatives.filter((c) => c.status === "Blocked").length, sub: "Operational indicator", tone: "blocked", indicator: true },
     {
       label: "Overdue",
       value: creatives.filter((c) => deadlineInfo(c).kind === "overdue").length,
       sub: "Past deadline, still open",
       tone: "blocked",
+      indicator: true,
     },
   ];
 }
@@ -628,7 +743,7 @@ function renderMetrics() {
   els.metrics.innerHTML = computeMetrics()
     .map(
       (m) => `
-      <div class="metric${m.tone && m.value ? ` metric-${m.tone}` : ""}">
+      <div class="metric${m.tone && m.value ? ` metric-${m.tone}` : ""}${m.indicator ? " metric-indicator" : ""}">
         <span class="metric-value">${m.value}</span>
         <span class="metric-label">${esc(m.label)}</span>
         <span class="metric-sub">${esc(m.sub)}</span>
@@ -698,10 +813,10 @@ function noteCell(c) {
 function cells(c) {
   const v = currentVersion(c);
   const info = deadlineInfo(c);
-  const first = v.notes[0];
+  const first = v.notes[0] ? noteParts(v.notes[0]) : null;
   const notes = first
     ? `<span class="note-count">${v.notes.length} note${v.notes.length > 1 ? "s" : ""}</span>
-       <span class="note-first" title="${esc(first[1])}"><b>${esc(first[0].slice(3))}</b> ${esc(first[1])}</span>`
+       <span class="note-first" title="${esc(first.text)}"><b>${esc(first.time.slice(3))}</b> ${esc(first.text)}</span>`
     : `<span class="muted">No notes yet</span>`;
   const exp = exportRef(c);
   return {
@@ -724,7 +839,10 @@ function cells(c) {
     deadline: `<span class="date">${formatDay(c.deadline)}</span>${
       info.kind === "none" ? "" : `<span class="flag flag-${info.kind}">${info.text}</span>`
     }`,
-    export: exp === "—" ? `<span class="muted">—</span>` : `<span class="mono">${esc(exp)}</span>`,
+    export:
+      exp === "—"
+        ? `<span class="muted">—</span>`
+        : `<span class="mono demo-reference">${esc(exp)}</span><span class="since">Illustrative reference</span>`,
     launch: launchInfo(c).missed ? `<span class="flag flag-overdue">${esc(launchStatus(c))}</span>` : esc(launchStatus(c)),
   };
 }
@@ -758,12 +876,19 @@ function render() {
     if (target) target.focus();
   }
   if (state.openId) renderDrawer();
+  persistCreatives();
 }
 
 function notesList(version) {
   if (!version.notes.length) return `<p class="muted">No editing feedback yet.</p>`;
   return `<ul class="notes">${version.notes
-    .map(([time, text]) => `<li><span class="mono time">${esc(time)}</span> ${esc(text)}</li>`)
+    .map((note) => {
+      const { time, text, addedAt } = noteParts(note);
+      return `<li>
+        <div><span class="mono time">${esc(time)}</span> ${esc(text)}</div>
+        <div class="note-added">Added ${esc(formatDateTime(addedAt))}</div>
+      </li>`;
+    })
     .join("")}</ul>`;
 }
 
@@ -860,15 +985,27 @@ function renderDrawer() {
     <section class="drawer-section">
       <h3>Final export and launch handoff</h3>
       <dl class="facts">
-        <dt>Final Export</dt><dd>${exp === "—" ? "— (none yet)" : esc(exp)}</dd>
+        <dt>Final Export</dt><dd>${
+          exp === "—"
+            ? "— (none yet)"
+            : `<span class="mono\">${esc(exp)}</span><span class=\"reference-note\">Illustrative file reference only — not a downloadable file.</span>`
+        }</dd>
         <dt>Launch Status</dt><dd>${esc(launchStatus(c))}</dd>
       </dl>
     </section>
 
     <section class="drawer-section">
-      <h3>Change history</h3>
+      <h3>Activity History</h3>
+      <p class="section-note">Oldest first. Fictional seed events keep their recorded date when no time was originally stored.</p>
       <ul class="log">
-        ${[...c.log].reverse().map(([date, text]) => `<li><span class="muted">${formatDate(date)}</span> ${esc(text)}</li>`).join("")}
+        ${[...c.log]
+          .map(activityParts)
+          .sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime())
+          .map(
+            ({ at, text }) =>
+              `<li><time class="activity-time" datetime="${esc(at)}">${esc(formatDateTime(at))}</time><span>${esc(text)}</span></li>`,
+          )
+          .join("")}
       </ul>
     </section>`;
 }
@@ -950,6 +1087,7 @@ function moveWeek(c, week) {
   c.week = week;
   c.deadline = fridayOf(week);
   stamp(c, `Moved to ${weekLabel(week)}. Deadline ${formatDay(c.deadline)}.`);
+  persistCreatives();
   populateFilters();
   render();
   refocus("drawer-week");
@@ -983,9 +1121,11 @@ function addNote(form) {
   if (!/^\d{2}:[0-5]\d:[0-5]\d$/.test(time)) return showToast("Use the timecode format 00:00:00 (hh:mm:ss).");
   if (!text) return showToast("Add the editing instruction for this timecode.");
   const notes = currentVersion(c).notes;
-  notes.push([time, text]);
-  notes.sort((a, b) => a[0].localeCompare(b[0]));
+  const addedAt = new Date().toISOString();
+  notes.push({ time, text, addedAt });
+  notes.sort((a, b) => noteParts(a).time.localeCompare(noteParts(b).time));
   stamp(c, `Note added to V${currentVersion(c).v} at ${time}.`);
+  persistCreatives();
   render();
   refocus("note-time");
 }
@@ -1014,6 +1154,7 @@ function bind() {
     [els.status, els.stage, els.editor, els.creator, els.format, els.week].forEach((el) => (el.value = "all"));
     render();
   });
+  els.reset.addEventListener("click", resetCreatives);
 
   document.addEventListener("change", (event) => {
     if (event.target.matches("select[data-field]")) applyChange(event.target);
@@ -1081,6 +1222,8 @@ els.today.textContent = `Today: ${new Date().toLocaleDateString("en-GB", {
   month: "short",
   year: "numeric",
 })}`;
+const restoreMessage = restorePersistedCreatives();
 populateFilters();
 bind();
 render();
+if (restoreMessage) showToast(restoreMessage);

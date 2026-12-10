@@ -24,9 +24,10 @@
       <section class="metrics" id="metrics" aria-label="Summary metrics"></section>
       <p class="metrics-note">
         Stage counts are mutually exclusive and exclude Dropped creatives, so they add up to the
-        total minus dropped. At Risk, Blocked and Overdue are flags across all stages. Content ships
-        in weekly pushes: every deadline is the Friday of its push week. Completed and Dropped
-        creatives are never overdue.
+        total minus dropped. At Risk, Blocked and Overdue are independent operational indicators
+        across all stages and may overlap. Content ships in weekly pushes: every deadline is the
+        Friday of its push week. Completed means the creative is live and the handoff is complete.
+        Completed and Dropped creatives are never overdue.
       </p>
 
       <section class="toolbar" aria-label="Search and filters">
@@ -59,6 +60,9 @@
           <select id="filter-week"></select>
         </label>
         <button class="button" id="clear-filters" type="button">Clear filters</button>
+        <button class="button button-reset" id="reset-tracker" type="button">
+          Reset demo data
+        </button>
         <p class="result-count" id="result-count" aria-live="polite"></p>
       </section>
 
